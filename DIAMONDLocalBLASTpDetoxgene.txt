@@ -1,0 +1,103 @@
+#!/bin/bash
+
+THREADS=16
+
+# query protein
+QUERY=D_indica_proteins.fasta
+
+# DB 위치
+DBDIR=~/NCBI/refseq_invertebrate/protein
+
+# 결과 폴더
+OUTDIR=~/D.indica/detoxgene/Di
+################################
+# CYP
+################################
+
+diamond makedb \
+--in $DBDIR/FN_insecta_CYP_PF00067.faa \
+-d $DBDIR/CYP
+
+diamond blastp \
+-d $DBDIR/CYP.dmnd \
+-q $QUERY \
+-o $OUTDIR/CYP.tsv \
+--outfmt 6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore qcovhsp \
+--max-target-seqs 5 \
+--evalue 1e-5 \
+--threads $THREADS \
+--sensitive
+
+################################
+# CCE
+################################
+
+diamond makedb \
+--in $DBDIR/FN_insecta_CCE_PF00135.faa \
+-d $DBDIR/CCE
+
+diamond blastp \
+-d $DBDIR/CCE.dmnd \
+-q $QUERY \
+-o $OUTDIR/CCE.tsv \
+--outfmt 6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore qcovhsp \
+--max-target-seqs 5 \
+--evalue 1e-5 \
+--threads $THREADS \
+--sensitive
+
+################################
+# GST
+################################
+
+diamond makedb \
+--in $DBDIR/FN_insecta_GST_bothDomains.faa \
+-d $DBDIR/GST
+
+diamond blastp \
+-d $DBDIR/GST.dmnd \
+-q $QUERY \
+-o $OUTDIR/GST.tsv \
+--outfmt 6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore qcovhsp \
+--max-target-seqs 5 \
+--evalue 1e-5 \
+--threads $THREADS \
+--sensitive
+
+################################
+# UGT
+################################
+
+diamond makedb \
+--in $DBDIR/FN_insecta_UGT_PF00201.faa \
+-d $DBDIR/UGT
+
+diamond blastp \
+-d $DBDIR/UGT.dmnd \
+-q $QUERY \
+-o $OUTDIR/UGT.tsv \
+--outfmt 6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore qcovhsp \
+--max-target-seqs 5 \
+--evalue 1e-5 \
+--threads $THREADS \
+--sensitive
+
+################################
+# ABC
+################################
+
+diamond makedb \
+--in $DBDIR/FN_insecta_ABC_PF00005.faa \
+-d $DBDIR/ABC
+
+diamond blastp \
+-d $DBDIR/ABC.dmnd \
+-q $QUERY \
+-o $OUTDIR/ABC.tsv \
+--outfmt 6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore qcovhsp \
+--max-target-seqs 5 \
+--evalue 1e-5 \
+--threads $THREADS \
+--sensitive
+
+echo "DIAMOND search finished"

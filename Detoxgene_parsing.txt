@@ -1,0 +1,63 @@
+###유전자 추리기###
+sort -k1,1 -k12,12nr $OUTDIR/CYP.tsv \
+| awk '!seen[$1]++' \
+| awk '$4>=450 && $3>=40 && $13>=80' \
+> $OUTDIR/CYP.filtered.tsv
+sort -k1,1 -k12,12nr $OUTDIR/CCE.tsv \
+| awk '!seen[$1]++' \
+| awk '$3>=50 && $13>=80' \
+> $OUTDIR/CCE.filtered.tsv
+sort -k1,1 -k12,12nr $OUTDIR/GST.tsv \
+| awk '!seen[$1]++' \
+| awk '$3>=50 && $13>=80' \
+> $OUTDIR/GST.filtered.tsv
+sort -k1,1 -k12,12nr $OUTDIR/UGT.tsv \
+| awk '!seen[$1]++' \
+| awk '$3>=50 && $13>=80' \
+> $OUTDIR/UGT.filtered.tsv
+sort -k1,1 -k12,12nr $OUTDIR/ABC.tsv \
+| awk '!seen[$1]++' \
+| awk '$3>=50 && $13>=80' \
+> $OUTDIR/ABC.filtered.tsv
+
+###헤더 정보 추출###
+grep "^>" $DBDIR/FN_insecta_CYP_PF00067.faa | sed 's/^>//' > $OUTDIR/CYP.dbanno
+grep "^>" $DBDIR/FN_insecta_CCE_PF00135.faa | sed 's/^>//' > $OUTDIR/CCE.dbanno
+grep "^>" $DBDIR/FN_insecta_GST_bothDomains.faa | sed 's/^>//' > $OUTDIR/GST.dbanno
+grep "^>" $DBDIR/FN_insecta_UGT_PF00201.faa | sed 's/^>//' > $OUTDIR/UGT.dbanno
+grep "^>" $DBDIR/FN_insecta_ABC_PF00005.faa | sed 's/^>//' > $OUTDIR/ABC.dbanno
+######
+for g in CYP CCE GST UGT ABC
+do
+
+# ID 추출
+cut -f1 $OUTDIR/$g.filtered.tsv > $OUTDIR/$g.ids
+
+# sequence 추출
+seqkit grep -f $OUTDIR/$g.ids $QUERY > $OUTDIR/$g.seq
+
+# sequence single line
+seqkit seq -w 0 $OUTDIR/$g.seq > $OUTDIR/$g.seq1
+
+# annotation dictionary
+awk '
+NR==FNR{
+    id=$1
+    $1=""
+    sub(/^ /,"")
+    anno[id]=$0
+    next
+}
+{
+    q=$1
+    s=$2
+    p=$3
+    print ">"q" "anno[s]" "p
+}
+' $OUTDIR/$g.dbanno $OUTDIR/$g.filtered.tsv > $OUTDIR/$g.header
+
+# sequence 결합
+paste -d '\n' $OUTDIR/$g.header <(grep -v "^>" $OUTDIR/$g.seq1) \
+> $OUTDIR/$g.annotation.faa
+
+done
